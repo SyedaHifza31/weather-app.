@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Weather</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="orb"  id="orb"></div>
+<div class="clouds" id="clouds"></div>
+<div class="rain-wrap" id="rain"></div>
+<div class="snow-wrap" id="snow"></div>
+
+<div class="app">
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <span class="search-label">Aether Weather</span>
+    <div class="search-box">
+      <input class="search-input" id="search-input" type="text"
+        placeholder="City name — e.g. Karachi, Tokyo, London…"
+        autocomplete="off" spellcheck="false"/>
+      <button class="search-btn" onclick="search()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Search
+      </button>
+    </div>
+    <div class="search-hint">Press Enter to search · Click any city below for quick access</div>
+  </div>
+
+  <!-- Spinner -->
+  <div class="spinner-wrap" id="spinner">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error/msg -->
+  <div class="msg" id="msg"></div>
+
+  <!-- Main weather card -->
+  <div class="card" id="card">
+
+    <!-- Top -->
+    <div class="card-top">
+      <div class="location-row">
+        <div>
+          <div class="location-name" id="loc-name">—</div>
+          <div class="location-country" id="loc-country">—</div>
+        </div>
+        <div class="local-time">
+          <div class="time-val" id="loc-time">—</div>
+          <div class="date-val" id="loc-date">—</div>
+        </div>
+      </div>
+      <div class="main-weather">
+        <div class="weather-icon-wrap" id="w-icon">🌤</div>
+        <div class="temp-wrap">
+          <div class="temp-main">
+            <span id="temp-val">—</span>
+            <span class="temp-unit-toggle" onclick="toggleUnit()" title="Click to switch °C / °F" id="unit-lbl">°C</span>
+          </div>
+          <div class="weather-desc" id="w-desc">—</div>
+          <div class="temp-feels" id="feels-like">Feels like —</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-icon">💧</div>
+        <div class="stat-label">Humidity</div>
+        <div class="stat-val" id="s-humidity">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">💨</div>
+        <div class="stat-label">Wind</div>
+        <div class="stat-val" id="s-wind">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">👁</div>
+        <div class="stat-label">Visibility</div>
+        <div class="stat-val" id="s-vis">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🌡</div>
+        <div class="stat-label">Pressure</div>
+        <div class="stat-val" id="s-pressure">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">☁️</div>
+        <div class="stat-label">Cloud Cover</div>
+        <div class="stat-val" id="s-cloud">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🌊</div>
+        <div class="stat-label">Dew Point</div>
+        <div class="stat-val" id="s-dew">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🧭</div>
+        <div class="stat-label">Wind Dir</div>
+        <div class="stat-val" id="s-wdir">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🌧</div>
+        <div class="stat-label">Rain (1h)</div>
+        <div class="stat-val" id="s-rain">—</div>
+      </div>
+    </div>
+
+    <!-- Sun bar -->
+    <div class="sun-bar">
+      <div class="sun-item">
+        <span>🌅</span>
+        <div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:.1em">SUNRISE</div>
+          <div class="sun-time" id="sunrise">—</div>
+        </div>
+      </div>
+      <div class="sun-line">
+        <div class="sun-progress" id="sun-prog" style="width:50%"></div>
+        <div class="sun-dot" id="sun-dot" style="left:50%"></div>
+      </div>
+      <div class="sun-item">
+        <span>🌇</span>
+        <div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:.1em">SUNSET</div>
+          <div class="sun-time" id="sunset">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hourly -->
+    <div class="forecast-section">
+      <div class="section-title">Hourly forecast</div>
+      <div class="hourly-row" id="hourly-row">
+        <div style="color:var(--text3);font-size:12px;padding:10px">Loading…</div>
+      </div>
+    </div>
+
+    <!-- 5-day forecast -->
+    <div class="forecast-section" style="border-top:1px solid var(--border);padding-top:20px">
+      <div class="section-title">5-Day Forecast</div>
+      <div class="forecast-row" id="forecast-row">
+        <div style="color:var(--text3);font-size:12px;padding:10px">Loading…</div>
+      </div>
+    </div>
+
+    <!-- Air quality + UV -->
+    <div class="aqi-section">
+      <div class="section-title">Air Quality & UV</div>
+      <div class="aqi-bar-wrap">
+        <span style="font-size:11px;color:var(--text2);min-width:24px">AQI</span>
+        <div class="aqi-track">
+          <div class="aqi-needle" id="aqi-needle" style="left:10%"></div>
+        </div>
+        <div class="aqi-label" id="aqi-label">—</div>
+      </div>
+      <div class="uv-mini">
+        <span class="uv-label">☀️ UV Index</span>
+        <div class="uv-bar">
+          <div class="uv-dot" id="uv-dot" style="left:10%"></div>
+        </div>
+        <span class="uv-val" id="uv-val">—</span>
+      </div>
+    </div>
+
+  </div><!-- /card -->
+!-- Popular cities -->
+  <div class="cities-section">
+    <div class="cities-title">Popular cities</div>
+    <div class="cities-grid" id="cities-grid"></div>
+  </div>
+
+  <div class="attr">Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a> · Data updates every 10 minutes</div>
+
+</div><!-- /app -->
+<script src="script.js"></script>
+</body>
+</html>
+</head>
